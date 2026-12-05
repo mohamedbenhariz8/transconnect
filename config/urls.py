@@ -10,6 +10,18 @@ from django.urls import include
 from django.contrib.auth.decorators import login_not_required
 from django.views.generic import TemplateView
 from EntreprisesApp.views import InscriptionView, ProfilView, ProfilUpdateView
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenVerifyView
+from ExpeditionsApp.api_views import ExpeditionsViewSet
+from VehiculesApp.api_views import VehiculeViewSet
+from OffresApp.api_views import OffreViewSet
+from EntreprisesApp.api_views import EntrepriseViewSet
+
+router = DefaultRouter()
+router.register(r'expeditions', ExpeditionsViewSet)
+router.register(r'vehicules', VehiculeViewSet)
+router.register(r'offres', OffreViewSet)
+router.register(r'entreprises', EntrepriseViewSet)
 
 urlpatterns = [
     # pages publiques (LoginRequiredMiddleware protege tout le reste)
@@ -25,4 +37,9 @@ urlpatterns = [
     path('entreprise/', include('EntreprisesApp.urls')),
     path('vehicule/', include('VehiculesApp.urls')),
     path('offre/', include('OffresApp.urls')),
+    path('api/', include(router.urls)),
+    path('api-auth/', include('rest_framework.urls')),
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
 ]

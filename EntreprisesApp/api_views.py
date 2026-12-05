@@ -1,0 +1,13 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import viewsets, filters
+from .models import Entreprise
+from .serializers import EntrepriseSerializer
+
+
+class EntrepriseViewSet(viewsets.ModelViewSet):
+    queryset = Entreprise.objects.all()
+    serializer_class = EntrepriseSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ('type_entreprise',)
+    search_fields = ('raison_sociale', 'matricule_fiscal')
+    ordering_fields = ('raison_sociale', 'created_at')
