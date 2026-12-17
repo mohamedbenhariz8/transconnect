@@ -3,13 +3,14 @@ from EntreprisesApp.models import Entreprise
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.utils import timezone
+from decimal import Decimal
 
 # Create your models here.
 class expedition(models.Model):
     reference=models.CharField(max_length=20,unique=True)
     ville_depart=models.CharField(max_length=100)
     ville_arrivee=models.CharField(max_length=100)
-    poids_kg=models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01,"poids doit etre superieur a 0")])
+    poids_kg=models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"),"poids doit etre superieur a 0")])
     date_souhaitee=models.DateField()
     description=models.TextField()
     statut=models.CharField(max_length=20,choices=[ ('publiee','Publiee'), ('attribuee','Attribuee'), ('en cours','En Cours'), ('terminee','Terminee') ],default='publiee')

@@ -4,7 +4,7 @@ from .models import Entreprise
 from .serializers import EntrepriseSerializer
 
 
-class EntrepriseViewSet(viewsets.ModelViewSet):
+class EntrepriseViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Entreprise.objects.all()
     serializer_class = EntrepriseSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
