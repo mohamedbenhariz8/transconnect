@@ -13,6 +13,7 @@ mcp = MCPServer(
     ),
 )
 
+import EntreprisesApp.mcp_tools
 import ExpeditionsApp.mcp_tools
 import VehiculesApp.mcp_tools
 import OffresApp.mcp_tools
