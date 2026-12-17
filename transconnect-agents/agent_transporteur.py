@@ -5,6 +5,9 @@ import re
 import httpx2
 import uvicorn
 from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
 
 from a2a.helpers import get_data_parts, new_data_part, new_task_from_user_message, new_text_part
 from a2a.server.agent_execution import AgentExecutor, RequestContext
@@ -12,7 +15,16 @@ from a2a.server.events import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore, TaskUpdater
-from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill
+from a2a.types import (
+    AgentCapabilities,
+    AgentCard,
+    AgentInterface,
+    AgentSkill,
+    HTTPAuthSecurityScheme,
+    SecurityRequirement,
+    SecurityScheme,
+    StringList,
+)
 from mcp.shared.exceptions import MCPError
 
 from transconnect import connexion_mcp
@@ -23,6 +35,7 @@ URL = f"http://127.0.0.1:{PORT}"
 TARIF_FIXE_TND = float(os.environ.get("AGENT_TARIF_FIXE", "80"))
 TARIF_KG_TND = float(os.environ.get("AGENT_TARIF_KG", "0.09"))
 DELAI_JOURS = 2
+CLE_AGENT = os.environ["AGENT_CLE"]
 
 CARTE = AgentCard(
     name=f"Agent {NOM}",
@@ -30,6 +43,15 @@ CARTE = AgentCard(
     version="1.0.0",
     supported_interfaces=[AgentInterface(protocol_binding="JSONRPC", protocol_version="1.0", url=f"{URL}/a2a")],
     capabilities=AgentCapabilities(streaming=True),
+    security_schemes={
+        "cle_agent": SecurityScheme(
+            http_auth_security_scheme=HTTPAuthSecurityScheme(
+                scheme="bearer",
+                description="Cle remise par le transporteur a ses partenaires.",
+            )
+        )
+    },
+    security_requirements=[SecurityRequirement(schemes={"cle_agent": StringList()})],
     default_input_modes=["application/json", "text/plain"],
     default_output_modes=["application/json", "text/plain"],
     skills=[
@@ -139,15 +161,27 @@ class TransporteurExecutor(AgentExecutor):
         await TaskUpdater(event_queue, context.task_id, context.context_id).cancel()
 
 
+class VerifierCle(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        protege = request.url.path.startswith("/a2a")
+        cle = request.headers.get("authorization")
+        if protege and cle != f"Bearer {CLE_AGENT}":
+            return JSONResponse({"detail": "Cle d'agent absente ou invalide."}, status_code=401)
+        return await call_next(request)
+
+
 gestionnaire = DefaultRequestHandler(
     agent_executor=TransporteurExecutor(),
     task_store=InMemoryTaskStore(),
     agent_card=CARTE,
 )
-app = Starlette(routes=[
-    *create_agent_card_routes(CARTE),
-    *create_jsonrpc_routes(gestionnaire, rpc_url="/a2a"),
-])
+app = Starlette(
+    routes=[
+        *create_agent_card_routes(CARTE),
+        *create_jsonrpc_routes(gestionnaire, rpc_url="/a2a"),
+    ],
+    middleware=[Middleware(VerifierCle)],
+)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=PORT)

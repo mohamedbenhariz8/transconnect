@@ -1,4 +1,4 @@
 .env
-login.json
+login*.json
 .venv/
 __pycache__/
