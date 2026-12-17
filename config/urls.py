@@ -13,6 +13,7 @@ from EntreprisesApp.views import InscriptionView, ProfilView, ProfilUpdateView
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenVerifyView
 from ExpeditionsApp.api_views import ExpeditionsViewSet
+# from ExpeditionsApp.api_views import ExpeditionList, ExpeditionDetail
 from VehiculesApp.api_views import VehiculeViewSet
 from OffresApp.api_views import OffreViewSet
 from EntreprisesApp.api_views import EntrepriseViewSet
@@ -37,6 +38,8 @@ urlpatterns = [
     path('entreprise/', include('EntreprisesApp.urls')),
     path('vehicule/', include('VehiculesApp.urls')),
     path('offre/', include('OffresApp.urls')),
+    # path('api/expeditions/', ExpeditionList.as_view()),
+    # path('api/expeditions/<int:pk>/', ExpeditionDetail.as_view()),
     path('api/', include(router.urls)),
     path('api-auth/', include('rest_framework.urls')),
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),

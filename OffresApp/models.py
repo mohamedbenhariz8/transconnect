@@ -4,8 +4,9 @@ from ExpeditionsApp.models import expedition
 from VehiculesApp.models import Vehicule
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from decimal import Decimal
 class offre (models.Model):
-    prix=models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01, "Le prix doit être supérieur à 0")])
+    prix=models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"), "Le prix doit être supérieur à 0")])
     delai_jours=models.IntegerField(validators=[MinValueValidator(1, "Le délai doit être au moins de 1 jour")])
     statut=models.CharField(max_length=20,choices=[ ('proposee','Proposee'), ('acceptee','Acceptee'), ('refusee','Refusee') ],default='proposee')
     date_proposition=models.DateTimeField(auto_now_add=True)

@@ -20,8 +20,6 @@ class Vehicule(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
   
     entreprise =models.ForeignKey(Entreprise,on_delete=models.CASCADE,related_name='vehicules')
-    def _str__(self):
-        return self.immatriculation
     def clean(self):
         super().clean()
         if self.entreprise_id and self.entreprise.type_entreprise != 'transporteur':

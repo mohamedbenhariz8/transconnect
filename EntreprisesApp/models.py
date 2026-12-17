@@ -4,7 +4,6 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinLengthValidator,MaxLengthValidator
 from django.core.validators import RegexValidator
 from django.core.exceptions import ValidationError
-# Create your models here.
  
 matricule_fiscale=RegexValidator(regex=r'^\d{7}[/ -]?[A-Za-z][/ -]?[ABDNPEabdnpe][/ -]?[MPCNEmpcne][/ -]?\d{3}$',
                                  message="Le format du matricule fiscale est invalide. Il doit être au format 1234567/A/B/C/123 ou 1234567-A-B-C-123.")

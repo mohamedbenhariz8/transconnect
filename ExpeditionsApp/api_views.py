@@ -1,17 +1,17 @@
 from django.shortcuts import get_object_or_404
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import viewsets, filters, status
+from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from OffresApp.serializers import OffreSerializer
+from .filters import ExpeditionFilter
 from .models import expedition
 from .serializers import ExpeditionsSerializer
 
 
 class ExpeditionList(APIView):
     def get(self, request):
-        expeditions = expedition.objects.filter(statut='publiee')
+        expeditions = expedition.objects.all().order_by('-created_at')
         serializer = ExpeditionsSerializer(expeditions, many=True)
         return Response(serializer.data)
 
@@ -25,7 +25,7 @@ class ExpeditionList(APIView):
 
 class ExpeditionDetail(APIView):
     def get_object(self, pk):
-        return get_object_or_404(expedition, pk=pk, statut='publiee')
+        return get_object_or_404(expedition, pk=pk)
 
     def get(self, request, pk):
         exp = self.get_object(pk)
@@ -55,15 +55,14 @@ class ExpeditionDetail(APIView):
 
 
 class ExpeditionsViewSet(viewsets.ModelViewSet):
-    queryset = expedition.objects.filter(statut='publiee')
+    queryset = expedition.objects.all().order_by('-created_at')
     serializer_class = ExpeditionsSerializer
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ('ville_depart', 'ville_arrivee', 'entreprise')
-    search_fields = ('reference', 'description')
-    ordering_fields = ('poids_kg', 'date_souhaitee', 'created_at')
+    filterset_class = ExpeditionFilter
+    search_fields = ('reference', 'description', 'ville_depart', 'ville_arrivee')
+    ordering_fields = ('date_souhaitee', 'poids_kg', 'created_at')
 
     @action(detail=True, methods=['get'])
     def offres(self, request, pk=None):
         exp = self.get_object()
-        serializer = OffreSerializer(exp.offres.all(), many=True)
-        return Response(serializer.data)
+        offres = exp.offres.order_by('prix', 'delai_jours')
+        return Response(OffreSerializer(offres, many=True).data)

@@ -5,7 +5,6 @@ from django.core.validators import MinValueValidator
 from django.utils import timezone
 from decimal import Decimal
 
-# Create your models here.
 class expedition(models.Model):
     reference=models.CharField(max_length=20,unique=True)
     ville_depart=models.CharField(max_length=100)
